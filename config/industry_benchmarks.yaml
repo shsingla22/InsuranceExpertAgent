@@ -1,0 +1,165 @@
+# Insurance Industry Benchmarks
+# Used by analyzers to score companies relative to industry norms.
+# Values calibrated to US P&C and Life industry averages (2020-2025).
+
+profitability:
+  # Combined ratio benchmarks (P&C)
+  combined_ratio:
+    excellent: 0.90      # < 90% = excellent underwriting
+    good: 0.95           # 90-95% = good
+    adequate: 1.00        # 95-100% = adequate (investing bridging gap)
+    poor: 1.05           # 100-105% = poor (needs investment income)
+    critical: 1.10       # > 110% = critical — destroying value
+
+  # Loss ratio benchmarks (P&C overall)
+  loss_ratio:
+    excellent: 0.55
+    good: 0.62
+    adequate: 0.68
+    poor: 0.75
+
+  # Expense ratio benchmarks (P&C)
+  expense_ratio:
+    excellent: 0.25
+    good: 0.28
+    adequate: 0.32
+    poor: 0.36
+
+  # Return on equity benchmarks
+  roe:
+    excellent: 0.15
+    good: 0.10
+    adequate: 0.06
+    poor: 0.02
+
+  # Investment yield benchmarks
+  investment_yield:
+    excellent: 0.045
+    good: 0.035
+    adequate: 0.025
+    poor: 0.015
+
+capital:
+  # Risk-Based Capital ratio thresholds (% of authorized control level)
+  rbc_ratio:
+    excellent: 400       # > 400% = very strong
+    good: 300            # 300-400% = strong
+    adequate: 200        # 200-300% = adequate
+    company_action: 150  # Company Action Level
+    regulatory_action: 100  # Regulatory Action Level
+
+  # Underwriting leverage (NPW / Surplus)
+  npw_to_surplus:
+    conservative: 1.0
+    adequate: 2.0
+    aggressive: 3.0
+    critical: 4.0
+
+  # Reserve leverage (Net Reserves / Surplus)
+  reserves_to_surplus:
+    conservative: 1.5
+    adequate: 2.5
+    aggressive: 3.5
+    critical: 5.0
+
+  # Net leverage ratio ((NPW + Net Reserves) / Surplus)
+  net_leverage:
+    conservative: 2.5
+    adequate: 4.0
+    aggressive: 6.0
+    critical: 8.0
+
+investment:
+  # Duration mismatch tolerance (asset duration - liability duration, in years)
+  duration_mismatch:
+    excellent: 0.5       # < 0.5 year mismatch
+    good: 1.0
+    adequate: 2.0
+    poor: 3.0
+
+  # Minimum quality thresholds (% investment grade)
+  investment_grade_pct:
+    excellent: 0.95
+    good: 0.90
+    adequate: 0.80
+    poor: 0.70
+
+  # Equity allocation (% of invested assets) — higher = riskier for insurers
+  equity_allocation:
+    conservative: 0.05
+    moderate: 0.15
+    aggressive: 0.25
+    speculative: 0.35
+
+reserve:
+  # Acceptable range for one-year reserve development (% of prior reserves)
+  one_year_development:
+    favorable_strong: -0.05   # > 5% favorable = possibly under-reserving initially
+    favorable_moderate: -0.02
+    neutral: 0.02             # +/- 2% = well reserved
+    adverse_moderate: 0.05
+    adverse_strong: 0.10      # > 10% adverse = serious under-reserving
+
+  # Development factor volatility thresholds
+  development_volatility:
+    low: 0.02
+    moderate: 0.05
+    high: 0.10
+    very_high: 0.20
+
+growth:
+  # Premium growth rate benchmarks (year-over-year)
+  premium_growth:
+    strong: 0.10
+    moderate: 0.05
+    flat: 0.00
+    declining: -0.05
+
+  # Retention rate benchmarks
+  retention_rate:
+    excellent: 0.92
+    good: 0.87
+    adequate: 0.80
+    poor: 0.70
+
+# Line-of-business specific benchmarks (override general)
+lob_benchmarks:
+  personal_auto:
+    combined_ratio_target: 0.97
+    loss_ratio_range: [0.62, 0.72]
+    typical_retention: 0.85
+
+  homeowners:
+    combined_ratio_target: 1.00
+    loss_ratio_range: [0.55, 0.75]
+    typical_retention: 0.88
+    cat_sensitive: true
+
+  workers_compensation:
+    combined_ratio_target: 0.95
+    loss_ratio_range: [0.55, 0.68]
+    long_tail: true
+
+  commercial_property:
+    combined_ratio_target: 0.92
+    loss_ratio_range: [0.48, 0.65]
+    cat_sensitive: true
+
+  general_liability:
+    combined_ratio_target: 0.98
+    loss_ratio_range: [0.58, 0.72]
+    long_tail: true
+
+  professional_liability:
+    combined_ratio_target: 0.95
+    loss_ratio_range: [0.55, 0.70]
+    long_tail: true
+
+  commercial_multi_peril:
+    combined_ratio_target: 0.98
+    loss_ratio_range: [0.55, 0.70]
+
+  medical_malpractice:
+    combined_ratio_target: 1.00
+    loss_ratio_range: [0.60, 0.80]
+    long_tail: true

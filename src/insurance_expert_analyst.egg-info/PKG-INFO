@@ -1,0 +1,15 @@
+Metadata-Version: 2.4
+Name: insurance-expert-analyst
+Version: 0.1.0
+Summary: Deep insurance company financial analyst — policy-level analysis, risk scoring, and buy/sell recommendations
+Requires-Python: >=3.10
+Requires-Dist: pydantic>=2.0
+Requires-Dist: numpy>=1.24
+Requires-Dist: pandas>=2.0
+Requires-Dist: click>=8.1
+Requires-Dist: pyyaml>=6.0
+Requires-Dist: rich>=13.0
+Requires-Dist: jinja2>=3.1
+Provides-Extra: dev
+Requires-Dist: pytest>=7.4; extra == "dev"
+Requires-Dist: pytest-cov>=4.1; extra == "dev"

@@ -1,0 +1,2 @@
+[console_scripts]
+insurance-analyst = insurance_analyst.main:cli
