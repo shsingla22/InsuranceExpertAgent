@@ -5,6 +5,9 @@ Run with:
 
 Or use the CLI:
     insurance-analyst demo
+
+Generate a Showboat demo document:
+    insurance-analyst showboat-demo -o demo.md
 """
 
 from insurance_analyst.ingestion.sample_data import SampleDataGenerator

@@ -30,6 +30,7 @@ three zoom levels:
 - **Risk Dashboard** — heat map of all risk categories with stress test results
 - **Detailed Report** — full financial history, module-by-module analysis, peer comparison
 - **JSON output** — machine-readable analysis data
+- **Showboat Demo** — executable, verifiable markdown document with live command output
 
 ## Quick Start
 
@@ -49,6 +50,12 @@ insurance-analyst compare --sample
 
 # JSON output for programmatic use
 insurance-analyst analyze SAFE --sample --json-output
+
+# Generate a Showboat demo document (requires showboat)
+insurance-analyst showboat-demo -o demo.md
+
+# Generate a code walkthrough with Showboat
+insurance-analyst showboat-walkthrough -o walkthrough.md
 ```
 
 ## Sample Companies
@@ -77,6 +84,35 @@ Then run:
 insurance-analyst analyze TICKER --data-dir ./data --report all
 ```
 
+## Showboat Integration
+
+The project integrates with [Showboat](https://simonwillison.net/2026/Feb/10/showboat-and-rodney/)
+to generate executable demo documents that prove the analyst's capabilities through live
+command execution and captured output.
+
+```bash
+# Install showboat
+pip install showboat
+# or use without installing:
+uvx showboat --help
+
+# Generate an analysis demo document
+insurance-analyst showboat-demo -o demo.md
+
+# Generate a codebase walkthrough
+insurance-analyst showboat-walkthrough -o walkthrough.md
+
+# Verify the demo still produces the same output
+showboat verify demo.md
+
+# See the commands that built the document
+showboat extract demo.md
+```
+
+The demo document serves as both **readable documentation** and **reproducible proof of work** —
+every code block was executed live, and `showboat verify` can re-run all commands to confirm
+the outputs still match.
+
 ## Project Structure
 
 ```
@@ -85,7 +121,7 @@ src/insurance_analyst/
   ingestion/       # Data loading (CSV, sample data generator)
   analyzers/       # Six analysis modules (profitability, capital, investment, policy, risk, growth)
   recommendation/  # Composite scoring engine, peer comparison, scenario analysis
-  reporting/       # Report generators (executive summary, detailed, risk dashboard)
+  reporting/       # Report generators (executive summary, detailed, risk dashboard, showboat demo)
   main.py          # CLI entry point
 ```
 

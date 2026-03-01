@@ -16,6 +16,7 @@ from insurance_analyst.recommendation.scenario import ScenarioAnalyzer
 from insurance_analyst.reporting.detailed_report import DetailedReport
 from insurance_analyst.reporting.executive_summary import ExecutiveSummaryReport
 from insurance_analyst.reporting.risk_dashboard import RiskDashboard
+from insurance_analyst.reporting.showboat_demo import ShowboatDemoGenerator, check_showboat_available
 
 
 @click.group()
@@ -240,6 +241,109 @@ def demo():
         lines.append(f"  {m.metric_name:<24} {m.company_value:>10.4f} {m.peer_average:>10.4f} {m.percentile_rank:>5.0f}%")
     lines.append("=" * 78)
     click.echo("\n".join(lines))
+
+
+@cli.command("showboat-demo")
+@click.option("--output", "-o", type=click.Path(), default="demo.md", help="Output markdown file path")
+@click.option("--data-dir", type=click.Path(exists=True), default=None, help="Directory containing CSV data files")
+@click.option("--sample", is_flag=True, default=True, help="Use built-in sample data (default)")
+@click.option("--company", "-c", multiple=True, default=None, help="Company IDs to analyze (repeatable)")
+def showboat_demo(output: str, data_dir: str | None, sample: bool, company: tuple[str, ...]):
+    """Generate a Showboat demo document showcasing the analysis.
+
+    Creates an executable markdown document using Showboat that demonstrates
+    the Insurance Expert Analyst in action. Each analysis command is run live
+    and its output is captured into the document.
+
+    The resulting demo.md can be verified with: showboat verify demo.md
+
+    Requires Showboat to be installed (pip install showboat or uvx showboat).
+
+    Examples:
+
+        insurance-analyst showboat-demo
+
+        insurance-analyst showboat-demo -o analysis-demo.md
+
+        insurance-analyst showboat-demo -c SAFE -c STRM --sample
+    """
+    if not check_showboat_available():
+        click.echo(
+            "Error: Showboat is not installed.\n"
+            "Install with: pip install showboat\n"
+            "Or run via:   uvx showboat --help\n"
+            "See: https://simonwillison.net/2026/Feb/10/showboat-and-rodney/",
+            err=True,
+        )
+        sys.exit(1)
+
+    # Determine company list
+    if company:
+        company_ids = list(company)
+    elif sample:
+        company_ids = SampleDataGenerator().list_companies()
+    elif data_dir:
+        company_ids = CSVLoader(data_dir).list_companies()
+    else:
+        company_ids = SampleDataGenerator().list_companies()
+
+    use_sample = sample or (data_dir is None)
+
+    click.echo(f"Generating Showboat demo document: {output}")
+    click.echo(f"Companies: {', '.join(company_ids)}")
+    click.echo("")
+
+    generator = ShowboatDemoGenerator()
+    demo_path = generator.generate_analysis_demo(
+        output_file=output,
+        company_ids=company_ids,
+        use_sample=use_sample,
+        data_dir=data_dir,
+    )
+
+    click.echo(f"\nDemo document generated: {demo_path}")
+    click.echo(f"Verify with: showboat verify {output}")
+    click.echo(f"View commands: showboat extract {output}")
+
+
+@cli.command("showboat-walkthrough")
+@click.option("--output", "-o", type=click.Path(), default="walkthrough.md", help="Output markdown file path")
+def showboat_walkthrough(output: str):
+    """Generate a Showboat walkthrough of the codebase and capabilities.
+
+    Creates an executable markdown document that walks through how the
+    Insurance Expert Analyst works internally — from data models through
+    loss triangle analysis to the recommendation engine.
+
+    Useful for code review, onboarding, and demonstrating the system's
+    actuarial rigor.
+
+    Requires Showboat to be installed (pip install showboat or uvx showboat).
+
+    Examples:
+
+        insurance-analyst showboat-walkthrough
+
+        insurance-analyst showboat-walkthrough -o code-walkthrough.md
+    """
+    if not check_showboat_available():
+        click.echo(
+            "Error: Showboat is not installed.\n"
+            "Install with: pip install showboat\n"
+            "Or run via:   uvx showboat --help\n"
+            "See: https://simonwillison.net/2026/Feb/10/showboat-and-rodney/",
+            err=True,
+        )
+        sys.exit(1)
+
+    click.echo(f"Generating Showboat walkthrough document: {output}")
+    click.echo("")
+
+    generator = ShowboatDemoGenerator()
+    demo_path = generator.generate_walkthrough_demo(output_file=output)
+
+    click.echo(f"\nWalkthrough document generated: {demo_path}")
+    click.echo(f"Verify with: showboat verify {output}")
 
 
 def _output(text: str, filepath: str | None) -> None:
