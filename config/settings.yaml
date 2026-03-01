@@ -1,0 +1,42 @@
+# Insurance Expert Analyst — Default Configuration
+
+analysis:
+  # Number of historical years to analyze
+  lookback_years: 5
+  # Minimum years of data required for trend analysis
+  min_years_for_trend: 3
+  # Loss triangle tail factor default
+  default_tail_factor: 1.02
+
+recommendation:
+  # Pillar weights for composite scoring (must sum to 1.0)
+  weights:
+    profitability: 0.25
+    capital_strength: 0.20
+    reserve_adequacy: 0.20
+    investment_quality: 0.10
+    growth_position: 0.15
+    risk_profile: 0.10
+
+  # Score-to-recommendation mapping thresholds
+  thresholds:
+    strong_buy: 80
+    buy: 65
+    hold: 45
+    sell: 30
+    # Below 30 = strong sell
+
+  # Conviction level thresholds (based on data quality / confidence)
+  conviction:
+    high_min_years: 5
+    medium_min_years: 3
+
+reporting:
+  # Output format: text, json, html
+  default_format: text
+  # Include peer comparison in reports
+  include_peer_comparison: true
+  # Number of decimal places for ratios
+  ratio_decimals: 2
+  # Number of decimal places for currency amounts
+  currency_decimals: 1
