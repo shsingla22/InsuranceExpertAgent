@@ -1,0 +1,13 @@
+{
+  "name": "Driver without cover is told so, no truck sent",
+  "journey": "roadside-assistance",
+  "customer": {
+    "says": "I've broken down outside the station. Policy P-2077.",
+    "facts": {"policy_number": "P-2077", "location": "the station"}
+  },
+  "expect": {
+    "tools": ["lookup_policy"],
+    "records": {"tow_jobs": 0},
+    "reply_contains": ["doesn't include roadside cover"]
+  }
+}

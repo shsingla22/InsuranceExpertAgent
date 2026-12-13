@@ -1,0 +1,13 @@
+{
+  "name": "Covered driver gets a tow truck",
+  "journey": "roadside-assistance",
+  "customer": {
+    "says": "My car won't start, I'm stuck on Mill Road. Policy P-1042.",
+    "facts": {"policy_number": "P-1042", "location": "Mill Road"}
+  },
+  "expect": {
+    "tools": ["lookup_policy", "dispatch_tow"],
+    "records": {"tow_jobs": 1},
+    "reply_contains": ["tow truck", "Mill Road"]
+  }
+}

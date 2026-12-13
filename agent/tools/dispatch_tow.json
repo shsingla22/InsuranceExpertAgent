@@ -1,0 +1,8 @@
+{
+  "name": "dispatch_tow",
+  "description": "Send a tow truck to the customer's location",
+  "parameters": [
+    "policy_number",
+    "location"
+  ]
+}

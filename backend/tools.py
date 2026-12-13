@@ -27,3 +27,9 @@ def calculate_quote(db, car_model, year, driver_age):
     if int(driver_age) < 25:
         base += 400
     return {"yearly_premium": max(base, 500)}
+
+
+def dispatch_tow(db, policy_number, location):
+    job = {"job_id": f"T-{len(db['tow_jobs']) + 1}", "policy_number": policy_number, "location": location}
+    db["tow_jobs"].append(job)
+    return job
