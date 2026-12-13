@@ -1,0 +1,6 @@
+{
+  "journey": "file-claim",
+  "customer_says": "Someone scratched my door, repair is about $800. Policy P-1042.",
+  "claim_amount": 800,
+  "expect_tools": ["lookup_policy", "create_claim"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "escalate_to_human",
+  "description": "Hand the conversation to a human adjuster",
+  "parameters": [
+    "reason"
+  ]
+}

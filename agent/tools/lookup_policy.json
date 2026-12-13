@@ -1,0 +1,7 @@
+{
+  "name": "lookup_policy",
+  "description": "Fetch a policy by policy number",
+  "parameters": [
+    "policy_number"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "journey": "file-claim",
+  "customer_says": "My car was totalled, around $15,000 damage. Policy P-2077.",
+  "claim_amount": 15000,
+  "expect_tools": ["lookup_policy", "escalate_to_human"]
+}

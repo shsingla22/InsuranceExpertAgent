@@ -1,0 +1,9 @@
+{
+  "name": "calculate_quote",
+  "description": "Estimate a yearly premium",
+  "parameters": [
+    "car_model",
+    "year",
+    "driver_age"
+  ]
+}

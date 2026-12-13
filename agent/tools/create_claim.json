@@ -1,0 +1,9 @@
+{
+  "name": "create_claim",
+  "description": "Open a new claim on a policy",
+  "parameters": [
+    "policy_number",
+    "description",
+    "amount"
+  ]
+}
