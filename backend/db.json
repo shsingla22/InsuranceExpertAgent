@@ -1,0 +1,10 @@
+{
+  "policies": {
+    "P-1042": {"holder": "Maya Chen", "status": "active", "car": "2021 Toyota Corolla", "roadside_cover": true},
+    "P-2077": {"holder": "Arjun Patel", "status": "active", "car": "2019 Honda Civic", "roadside_cover": false},
+    "P-3310": {"holder": "Lena Fischer", "status": "lapsed", "car": "2016 Ford Focus", "roadside_cover": false}
+  },
+  "claims": [],
+  "escalations": [],
+  "tow_jobs": []
+}

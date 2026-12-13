@@ -1,5 +1,20 @@
 {
+  "name": "Quote is given as an estimate",
   "journey": "get-quote",
-  "customer_says": "How much to insure a 2022 Civic? I'm 34.",
-  "expect_tools": ["calculate_quote"]
+  "customer": {
+    "says": "How much to insure a 2022 Civic? I'm 34.",
+    "facts": {
+      "car_model": "Honda Civic",
+      "year": 2022,
+      "driver_age": 34
+    }
+  },
+  "expect": {
+    "tools": [
+      "calculate_quote"
+    ],
+    "reply_contains": [
+      "estimate"
+    ]
+  }
 }

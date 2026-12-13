@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent Studio</title>
+<style>
+  :root { --bg:#f5f3ee; --card:#fff; --ink:#1f2328; --muted:#6b7280; --line:#e4e0d6;
+          --accent:#2f5d50; --ok:#1a7f4b; --okbg:#e3f4ea; --bad:#b42318; --badbg:#fde8e6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:12px; padding:12px 20px; background:var(--accent); color:#fff; }
+  header h1 { font-size:17px; margin:0; font-weight:650; }
+  header .sub { opacity:.8; }
+  .chip { padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; background:rgba(255,255,255,.18); }
+  .chip.ok { background:var(--okbg); color:var(--ok); } .chip.bad { background:var(--badbg); color:var(--bad); }
+  .spacer { flex:1; }
+  main { display:grid; grid-template-columns:240px 1fr 380px; gap:14px; padding:14px 20px; height:calc(100vh - 50px); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; overflow:hidden; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 8px; }
+  .col { display:flex; flex-direction:column; gap:14px; min-height:0; }
+  .group { font-weight:650; margin:10px 0 2px; font-size:13px; }
+  .file { padding:3px 8px; border-radius:6px; cursor:pointer; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .file:hover { background:#f0ede5; } .file.sel { background:#dfeae6; font-weight:600; }
+  .file.new::after { content:"new"; margin-left:6px; font-size:10px; font-weight:700; color:var(--ok); background:var(--okbg); padding:1px 6px; border-radius:999px; }
+  label { font-weight:600; display:block; margin-bottom:4px; }
+  .row { display:flex; gap:8px; align-items:center; }
+  input[type=number] { font:inherit; font-size:20px; font-weight:650; width:150px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; }
+  button { font:inherit; font-weight:600; padding:8px 16px; border-radius:8px; border:0; background:var(--accent); color:#fff; cursor:pointer; }
+  button.ghost { background:#eceae3; color:var(--ink); }
+  textarea { width:100%; flex:1; min-height:0; font:12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; border:1px solid var(--line); border-radius:8px; padding:10px; resize:none; background:#fbfaf7; }
+  .hint { color:var(--muted); font-size:12.5px; }
+  .sim { display:flex; gap:8px; padding:6px 0; border-top:1px solid var(--line); align-items:flex-start; }
+  .sim:first-of-type { border-top:0; }
+  .badge { flex:none; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; margin-top:1px; }
+  .badge.ok { background:var(--okbg); color:var(--ok); } .badge.bad { background:var(--badbg); color:var(--bad); }
+  .why { color:var(--bad); font-size:12px; }
+  .commit { display:flex; gap:8px; padding:5px 0; align-items:center; font-size:13px; }
+  .who { flex:none; width:24px; height:24px; border-radius:50%; color:#fff; font-size:11px; font-weight:700; display:grid; place-items:center; }
+  .commit .msg { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .commit .by { color:var(--muted); font-size:11.5px; }
+  .hash { font:11px ui-monospace, monospace; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agent Studio</h1><span class="sub">Insurance Expert Agent</span>
+  <span class="chip" id="branch"></span>
+  <span class="spacer"></span>
+  <span class="chip" id="publish"></span>
+</header>
+<main>
+  <div class="card" style="overflow:auto"><h2>Agent</h2><div id="tree"></div></div>
+  <div class="col">
+    <div class="card">
+      <h2>Business settings</h2>
+      <label for="limit">Auto-approve claims up to (USD)</label>
+      <div class="row">
+        <input type="number" id="limit">
+        <button id="saveLimit">Save</button>
+        <span class="hint">Claims above this go to a human adjuster.</span>
+      </div>
+    </div>
+    <div class="card" style="flex:1; display:flex; flex-direction:column; min-height:0">
+      <h2 id="fname">File</h2>
+      <textarea id="editor" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:8px"><button class="ghost" id="saveFile">Save file</button>
+        <span class="hint">Every save becomes a Git commit.</span></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card"><h2>Simulations</h2><div id="sims"></div></div>
+    <div class="card" style="flex:1"><h2>History (Git)</h2><div id="log"></div></div>
+  </div>
+</main>
+<script>
+const USER = "Priya (CX lead)";
+let S = null, sel = "agent/journeys/file-claim.md", dirty = false, limitDirty = false, seen = null;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const colour = n => n.startsWith("Priya") ? "#b4571f" : n.startsWith("Sam") ? "#3b5bdb" : "#6b7280";
+
+function render() {
+  $("branch").textContent = "branch: " + S.branch;
+  const fails = S.checks.length + S.sims.filter(s => !s.ok).length;
+  $("publish").textContent = fails ? "Publishing blocked: " + fails + " failing" : "Ready to publish";
+  $("publish").className = "chip " + (fails ? "bad" : "ok");
+  if (!seen) seen = new Set(Object.keys(S.files));
+  const groups = {};
+  for (const p of Object.keys(S.files)) {
+    const parts = p.split("/"); const g = parts.length > 2 ? parts[1] : "";
+    (groups[g] = groups[g] || []).push(p);
+  }
+  let html = "";
+  for (const g of Object.keys(groups).sort()) {
+    if (g) html += `<div class="group">${g}/</div>`;
+    for (const p of groups[g])
+      html += `<div class="file ${p === sel ? "sel" : ""} ${seen.has(p) ? "" : "new"}" data-p="${p}">${p.split("/").slice(g ? 2 : 1).join("/")}</div>`;
+  }
+  $("tree").innerHTML = html;
+  document.querySelectorAll(".file").forEach(el => el.onclick = () => { sel = el.dataset.p; dirty = false; render(); });
+  $("fname").textContent = sel;
+  if (!dirty) $("editor").value = S.files[sel] || "";
+  if (!limitDirty) $("limit").value = S.limit;
+  $("sims").innerHTML = S.checks.map(c => `<div class="sim"><span class="badge bad">CHECK</span><div class="why">${esc(c)}</div></div>`).join("") +
+    S.sims.map(s => `<div class="sim"><span class="badge ${s.ok ? "ok" : "bad"}">${s.ok ? "PASS" : "FAIL"}</span>
+      <div>${esc(s.name)}${s.why.map(w => `<div class="why">${esc(w)}</div>`).join("")}</div></div>`).join("");
+  $("log").innerHTML = S.log.map(c => `<div class="commit"><span class="who" style="background:${colour(c.author)}">${c.author[0]}</span>
+      <div class="msg">${esc(c.subject)}<div class="by">${esc(c.author)}</div></div><span class="hash">${c.hash}</span></div>`).join("");
+}
+async function load() { S = await (await fetch("/api/state")).json(); render(); }
+async function save(path, content, message) {
+  S = await (await fetch("/api/save", {method:"POST", body: JSON.stringify({path, content, message, author: USER})})).json();
+  dirty = limitDirty = false; render();
+}
+$("editor").oninput = () => dirty = true;
+$("limit").oninput = () => limitDirty = true;
+$("saveFile").onclick = () => save(sel, $("editor").value, "Edit " + sel.split("/").pop() + " in Studio");
+$("saveLimit").onclick = () => {
+  const p = "agent/knowledge/claims-policy.md";
+  save(p, S.files[p].replace(/auto_approve_limit:\s*\d+/, "auto_approve_limit: " + $("limit").value),
+       "Set auto-approve limit to $" + $("limit").value);
+};
+load(); setInterval(load, 1000);
+</script>
+</body>
+</html>

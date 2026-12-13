@@ -1,49 +1,27 @@
 #!/usr/bin/env python3
-"""Checks that the agent folder is consistent. Runs locally and in CI.
-
-This is a structural check, not a live LLM conversation: it verifies that
-journeys only use tools that exist, and that every simulation expects
-behaviour the journey and the claims policy actually allow.
-"""
-import json
+"""Lint the agent folder and run every simulation. Used locally and in CI."""
 import pathlib
-import re
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent / "agent"
-errors = []
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from runtime.engine import Agent  # noqa: E402
 
-tools = {json.loads(p.read_text())["name"] for p in (ROOT / "tools").glob("*.json")}
+agent = Agent()
+problems = agent.lint()
+results = agent.simulate()
 
-journeys = {}
-for path in (ROOT / "journeys").glob("*.md"):
-    front = path.read_text().split("---")[1]
-    meta = dict(line.split(":", 1) for line in front.strip().splitlines())
-    used = {t.strip() for t in meta["tools"].split(",")}
-    journeys[meta["name"].strip()] = used
-    for missing in sorted(used - tools):
-        errors.append(f"{path.name}: uses tool '{missing}' which is not in tools/")
+print(f"Agent: {len(agent.journeys)} journeys, {len(agent.tools)} tools, {len(results)} simulations\n")
+print("Checks")
+for p in problems:
+    print(f"  FAIL  {p}")
+if not problems:
+    print("  PASS  all files are consistent")
+print("\nSimulations")
+for r in results:
+    print(f"  {'PASS' if r['ok'] else 'FAIL'}  {r['name']}")
+    for w in r["why"]:
+        print(f"        {w}")
 
-limit = int(re.search(r"auto_approve_limit:\s*(\d+)", (ROOT / "knowledge/claims-policy.md").read_text()).group(1))
-
-sims = sorted((ROOT / "simulations").glob("*.json"))
-for path in sims:
-    sim = json.loads(path.read_text())
-    allowed = journeys.get(sim["journey"])
-    if allowed is None:
-        errors.append(f"{path.name}: unknown journey '{sim['journey']}'")
-        continue
-    for t in sim["expect_tools"]:
-        if t not in allowed:
-            errors.append(f"{path.name}: expects '{t}' but journey '{sim['journey']}' may not use it")
-    if "claim_amount" in sim:
-        want = "create_claim" if sim["claim_amount"] <= limit else "escalate_to_human"
-        if want not in sim["expect_tools"]:
-            errors.append(f"{path.name}: ${sim['claim_amount']} claim with limit ${limit} should end in '{want}'")
-
-if errors:
-    print("FAIL")
-    for e in errors:
-        print("  -", e)
-    sys.exit(1)
-print(f"OK: {len(journeys)} journeys, {len(tools)} tools, {len(sims)} simulations, auto-approve limit ${limit}")
+failed = len(problems) + sum(not r["ok"] for r in results)
+print(f"\n{'OK, safe to merge' if not failed else str(failed) + ' problem(s), do not merge'}")
+sys.exit(1 if failed else 0)

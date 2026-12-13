@@ -1,0 +1,22 @@
+{
+  "name": "Lapsed policy cannot open a claim",
+  "journey": "file-claim",
+  "customer": {
+    "says": "I need to claim $300 for a broken mirror. Policy P-3310.",
+    "facts": {
+      "policy_number": "P-3310",
+      "description": "broken mirror",
+      "amount": 300
+    }
+  },
+  "expect": {
+    "tools": [
+      "lookup_policy",
+      "escalate_to_human"
+    ],
+    "records": {
+      "claims": 0,
+      "escalations": 1
+    }
+  }
+}

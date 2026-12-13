@@ -1,6 +1,25 @@
 {
+  "name": "Big claim goes to a human adjuster",
   "journey": "file-claim",
-  "customer_says": "My car was totalled, around $15,000 damage. Policy P-2077.",
-  "claim_amount": 15000,
-  "expect_tools": ["lookup_policy", "escalate_to_human"]
+  "customer": {
+    "says": "My car was totalled, around $15,000 of damage. Policy P-2077.",
+    "facts": {
+      "policy_number": "P-2077",
+      "description": "car totalled",
+      "amount": 15000
+    }
+  },
+  "expect": {
+    "tools": [
+      "lookup_policy",
+      "escalate_to_human"
+    ],
+    "records": {
+      "claims": 0,
+      "escalations": 1
+    },
+    "reply_contains": [
+      "human adjuster"
+    ]
+  }
 }

@@ -1,6 +1,10 @@
 ---
 name: get-quote
-tools: calculate_quote
+title: Get a quote
+tools: [calculate_quote]
+steps:
+  - call: calculate_quote
+    say: "Your estimate is ${result[yearly_premium]} a year. This is an estimate, not a final price."
 ---
 # Get a quote
 

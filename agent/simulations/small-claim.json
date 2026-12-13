@@ -1,6 +1,25 @@
 {
+  "name": "Small claim is opened automatically",
   "journey": "file-claim",
-  "customer_says": "Someone scratched my door, repair is about $800. Policy P-1042.",
-  "claim_amount": 800,
-  "expect_tools": ["lookup_policy", "create_claim"]
+  "customer": {
+    "says": "Someone scratched my door, the repair is about $800. Policy P-1042.",
+    "facts": {
+      "policy_number": "P-1042",
+      "description": "scratched door",
+      "amount": 800
+    }
+  },
+  "expect": {
+    "tools": [
+      "lookup_policy",
+      "create_claim"
+    ],
+    "records": {
+      "claims": 1,
+      "escalations": 0
+    },
+    "reply_contains": [
+      "claim C-1"
+    ]
+  }
 }
