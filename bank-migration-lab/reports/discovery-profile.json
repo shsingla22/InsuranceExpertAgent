@@ -1,0 +1,268 @@
+{
+ "estate": "on-prem",
+ "inventory": [
+  {
+   "id": "web-tier",
+   "system": "API gateway (web tier)",
+   "kind": "bank application",
+   "on_prem": "Reverse-proxy servers in the DMZ",
+   "disposition": "migrate",
+   "azure": "AKS web node pool behind Application Gateway WAF v2",
+   "observed": "entry point for all client traffic"
+  },
+  {
+   "id": "app-tier",
+   "system": "Order management service (application tier)",
+   "kind": "bank application",
+   "on_prem": "Application servers",
+   "disposition": "migrate",
+   "azure": "AKS application node pool",
+   "observed": "15,925 calls observed, median 11.1 ms"
+  },
+  {
+   "id": "database",
+   "system": "Trading database (data tier)",
+   "kind": "bank platform",
+   "on_prem": "PostgreSQL on dedicated servers",
+   "disposition": "migrate",
+   "azure": "Azure Database for PostgreSQL Flexible Server, zone-redundant",
+   "observed": "29,434 calls observed, median 1.86 ms"
+  },
+  {
+   "id": "cache",
+   "system": "Exposure and screening cache",
+   "kind": "bank platform",
+   "on_prem": "In-memory cache cluster",
+   "disposition": "migrate",
+   "azure": "Azure Managed Redis",
+   "observed": "13,314 calls observed, median 0.39 ms"
+  },
+  {
+   "id": "messaging",
+   "system": "Audit event broker",
+   "kind": "bank platform",
+   "on_prem": "Message broker",
+   "disposition": "migrate",
+   "azure": "Service Bus Premium",
+   "observed": "801 calls observed, median 0.61 ms"
+  },
+  {
+   "id": "documents",
+   "system": "Audit, report and settlement file store",
+   "kind": "bank platform",
+   "on_prem": "File server (NAS)",
+   "disposition": "migrate",
+   "azure": "Blob Storage with write-once retention",
+   "observed": "113 calls observed, median 0.61 ms"
+  },
+  {
+   "id": "identity",
+   "system": "Identity provider",
+   "kind": "bank platform",
+   "on_prem": "On-prem identity provider",
+   "disposition": "migrate",
+   "azure": "Microsoft Entra ID",
+   "observed": "token issuer seen on every request"
+  },
+  {
+   "id": "secrets",
+   "system": "Credential storage",
+   "kind": "bank platform",
+   "on_prem": "Properties files on servers",
+   "disposition": "replace",
+   "azure": "Key Vault (HSM-backed) with managed identities",
+   "observed": "credentials file found on the servers"
+  },
+  {
+   "id": "exchange",
+   "system": "Exchange order gateway",
+   "kind": "external (market)",
+   "on_prem": "FIX sessions from co-location",
+   "disposition": "stays on-prem",
+   "azure": "Reached over ExpressRoute",
+   "observed": "12,714 calls observed, median 5.68 ms"
+  },
+  {
+   "id": "marketdata",
+   "system": "Market-data feed",
+   "kind": "external (vendor)",
+   "on_prem": "Vendor feed handlers",
+   "disposition": "stays external",
+   "azure": "Vendor cloud delivery or ExpressRoute",
+   "observed": "420 calls observed, median 3.64 ms"
+  },
+  {
+   "id": "sanctions",
+   "system": "Sanctions screening service",
+   "kind": "external (vendor)",
+   "on_prem": "Vendor API",
+   "disposition": "stays external",
+   "azure": "Vendor API via firewall allow-list",
+   "observed": "200 calls observed, median 11.1 ms"
+  },
+  {
+   "id": "swift",
+   "system": "SWIFT gateway",
+   "kind": "external (network)",
+   "on_prem": "SWIFT Alliance gateway",
+   "disposition": "stays on-prem",
+   "azure": "Reached over ExpressRoute",
+   "observed": "configured"
+  },
+  {
+   "id": "refdata",
+   "system": "Reference-data mainframe",
+   "kind": "bank legacy",
+   "on_prem": "Mainframe",
+   "disposition": "stays on-prem",
+   "azure": "Reached over ExpressRoute",
+   "observed": "instrument master loaded from it at start of day"
+  }
+ ],
+ "observed_request_mix": {
+  "cancel_order": 0.095,
+  "order_status": 0.12,
+  "place_order": 0.703,
+  "positions": 0.081
+ },
+ "use_case_latency": {
+  "audit_stats": {
+   "calls": 3,
+   "errors": 0,
+   "mean_ms": 4.63,
+   "p50_ms": 5.68,
+   "p99_ms": 5.68
+  },
+  "cancel_order": {
+   "calls": 1515,
+   "errors": 0,
+   "mean_ms": 11.51,
+   "p50_ms": 11.1,
+   "p99_ms": 52.94
+  },
+  "order_status": {
+   "calls": 1914,
+   "errors": 0,
+   "mean_ms": 3.83,
+   "p50_ms": 2.33,
+   "p99_ms": 33.88
+  },
+  "place_order": {
+   "calls": 11199,
+   "errors": 0,
+   "mean_ms": 13.5,
+   "p50_ms": 13.88,
+   "p99_ms": 52.94
+  },
+  "positions": {
+   "calls": 1294,
+   "errors": 0,
+   "mean_ms": 4.41,
+   "p50_ms": 2.91,
+   "p99_ms": 42.35
+  }
+ },
+ "peak_requests_per_sec_observed": 859,
+ "capacity": {
+  "definition": "highest stepped rate with order p99 <= 100 ms, errors <= 0.1% and no shortfall",
+  "requests_per_sec": 1000,
+  "orders_per_sec": 701.8,
+  "steps": [
+   {
+    "target_rps": 300,
+    "achieved_rps": 304.4,
+    "orders_per_sec": 212.0,
+    "order_p50_ms": 9.99,
+    "order_p99_ms": 27.38,
+    "error_rate": 0.0,
+    "within_limits": true
+   },
+   {
+    "target_rps": 500,
+    "achieved_rps": 510.4,
+    "orders_per_sec": 354.1,
+    "order_p50_ms": 10.54,
+    "order_p99_ms": 21.89,
+    "error_rate": 0.0,
+    "within_limits": true
+   },
+   {
+    "target_rps": 700,
+    "achieved_rps": 695.9,
+    "orders_per_sec": 484.9,
+    "order_p50_ms": 13.19,
+    "order_p99_ms": 50.46,
+    "error_rate": 0.0,
+    "within_limits": true
+   },
+   {
+    "target_rps": 850,
+    "achieved_rps": 843.0,
+    "orders_per_sec": 597.2,
+    "order_p50_ms": 16.95,
+    "order_p99_ms": 37.52,
+    "error_rate": 0.0,
+    "within_limits": true
+   },
+   {
+    "target_rps": 1000,
+    "achieved_rps": 995.1,
+    "orders_per_sec": 701.8,
+    "order_p50_ms": 21.64,
+    "order_p99_ms": 48.84,
+    "error_rate": 0.0,
+    "within_limits": true
+   },
+   {
+    "target_rps": 1150,
+    "achieved_rps": 1130.1,
+    "orders_per_sec": 788.6,
+    "order_p50_ms": 40.28,
+    "order_p99_ms": 107.55,
+    "error_rate": 0.0,
+    "within_limits": false
+   }
+  ],
+  "limited_by_test_range": false
+ },
+ "cpu_seconds_per_request": {
+  "redis": 5.3e-05,
+  "idp": 0.0,
+  "externals": 0.000312,
+  "oms": 0.001456,
+  "gateway": 0.000618,
+  "postgres": 0.000876
+ },
+ "data": {
+  "orders": 11199,
+  "db_bytes_per_order": 651,
+  "db_total_mb": 19.7,
+  "audit_bytes_per_order": 278
+ },
+ "settlement": {
+  "trade_date": "2026-12-15",
+  "trades": 11195,
+  "instructions": 10437,
+  "swift_acked": 10437,
+  "seconds": 0.367,
+  "report": "2026-12-15/settlement-1797339557201.csv",
+  "trades_per_sec": 30504
+ },
+ "posture_findings": [
+  {
+   "id": "PRIV-04",
+   "finding": "Personal data is encrypted in the database, field by field",
+   "requirement": "REQ-PRIV-04"
+  },
+  {
+   "id": "SEC-15",
+   "finding": "No credential is stored in configuration files, process environment or logs",
+   "requirement": "REQ-SEC-09"
+  },
+  {
+   "id": "SEC-16",
+   "finding": "The cache refuses unauthenticated connections",
+   "requirement": "REQ-SEC-08"
+  }
+ ]
+}

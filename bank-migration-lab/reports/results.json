@@ -1,0 +1,2443 @@
+{
+ "generated": "2026-12-15T13:01:45",
+ "quick": false,
+ "production_profile": {
+  "_note": "Fictional tier-1 investment bank ('Halvard Reference Bank'). Figures are illustrative, chosen to be the right order of magnitude for a large equities franchise. They are NOT any real bank's numbers.",
+  "application": "Equities order management and trade processing",
+  "clients": 9500,
+  "instruments": 42000,
+  "orders_per_day": 55000000,
+  "steady_orders_per_sec": 4500,
+  "peak_orders_per_sec": 22000,
+  "peak_duration_minutes": 10,
+  "request_mix": {
+   "place_order": 0.7,
+   "cancel_order": 0.1,
+   "order_status": 0.12,
+   "positions": 0.08
+  },
+  "slo": {
+   "order_ack_p99_ms": 40,
+   "read_p99_ms": 150,
+   "error_rate_max": 0.001,
+   "eod_trades": 30000000,
+   "eod_window_minutes": 90
+  },
+  "availability": {
+   "target": "99.99%",
+   "rpo_seconds": 0,
+   "rto_zone_minutes": 15,
+   "rto_region_minutes": 60
+  },
+  "privacy": {
+   "data_residency_regions": [
+    "uksouth",
+    "ukwest"
+   ],
+   "audit_retention_years": 7,
+   "pii_fields": [
+    "legal_name",
+    "tax_id",
+    "contact_email",
+    "address"
+   ],
+   "regimes": [
+    "GDPR-style data protection",
+    "MiFID II-style trade record keeping"
+   ]
+  },
+  "stays_on_prem": [
+   "reference-data mainframe",
+   "SWIFT gateway",
+   "exchange connectivity (co-location)"
+  ]
+ },
+ "requirements": [
+  {
+   "id": "REQ-SCALE-01",
+   "area": "Scale",
+   "text": "Sustain 22,000 orders a second for 10 minutes with 99% of orders acknowledged within 40 ms."
+  },
+  {
+   "id": "REQ-SCALE-02",
+   "area": "Scale",
+   "text": "Absorb the market-open burst (4.9x the steady rate) without errors and return to normal response times afterwards."
+  },
+  {
+   "id": "REQ-SCALE-03",
+   "area": "Scale",
+   "text": "Settle 30,000,000 trades at end of day inside a 90-minute window."
+  },
+  {
+   "id": "REQ-SCALE-04",
+   "area": "Scale",
+   "text": "Lose or duplicate nothing under load: orders, trades, positions and the audit trail must reconcile exactly."
+  },
+  {
+   "id": "REQ-SEC-01",
+   "area": "Security",
+   "text": "Authenticate every request with a signed, unexpired token from the bank's identity provider (Entra ID on Azure)."
+  },
+  {
+   "id": "REQ-SEC-02",
+   "area": "Security",
+   "text": "Keep each client's orders and positions invisible and untouchable to every other client."
+  },
+  {
+   "id": "REQ-SEC-03",
+   "area": "Security",
+   "text": "Restrict settlement, onboarding, compliance and erasure functions to the staff role that owns them."
+  },
+  {
+   "id": "REQ-SEC-04",
+   "area": "Security",
+   "text": "Reject malformed, oversized and hostile input; never build database commands from user input."
+  },
+  {
+   "id": "REQ-SEC-05",
+   "area": "Security",
+   "text": "Throttle abusive clients and block known attack patterns at the edge."
+  },
+  {
+   "id": "REQ-SEC-06",
+   "area": "Security",
+   "text": "Expose nothing to the internet except the web application firewall; segment web, application and data tiers."
+  },
+  {
+   "id": "REQ-SEC-07",
+   "area": "Security",
+   "text": "Encrypt all traffic with TLS 1.2 or later and send browser-hardening headers."
+  },
+  {
+   "id": "REQ-SEC-08",
+   "area": "Security",
+   "text": "Require authenticated, least-privilege access to every data service."
+  },
+  {
+   "id": "REQ-SEC-09",
+   "area": "Security",
+   "text": "Store no credentials in files, environment or code: workloads use managed identities and Key Vault."
+  },
+  {
+   "id": "REQ-SEC-10",
+   "area": "Security",
+   "text": "Send audit logs from every service to central monitoring."
+  },
+  {
+   "id": "REQ-PRIV-01",
+   "area": "Privacy",
+   "text": "Show personal data in full only to authorised staff; mask it for everyone else."
+  },
+  {
+   "id": "REQ-PRIV-02",
+   "area": "Privacy",
+   "text": "Record who read or changed personal data, and when."
+  },
+  {
+   "id": "REQ-PRIV-03",
+   "area": "Privacy",
+   "text": "Keep personal data out of logs, telemetry, the audit trail, caches and message queues."
+  },
+  {
+   "id": "REQ-PRIV-04",
+   "area": "Privacy",
+   "text": "Encrypt personal data field by field, and all stored data with keys the bank controls in an HSM."
+  },
+  {
+   "id": "REQ-PRIV-05",
+   "area": "Privacy",
+   "text": "Send third parties only the minimum personal data they need."
+  },
+  {
+   "id": "REQ-PRIV-06",
+   "area": "Privacy",
+   "text": "Erase a client's personal data on request while keeping the trade records the law requires."
+  },
+  {
+   "id": "REQ-PRIV-07",
+   "area": "Privacy",
+   "text": "Use only synthetic data in test environments."
+  },
+  {
+   "id": "REQ-PRIV-08",
+   "area": "Privacy",
+   "text": "Keep all data in the United Kingdom (uksouth and ukwest)."
+  },
+  {
+   "id": "REQ-PRIV-09",
+   "area": "Privacy",
+   "text": "Keep the audit trail unalterable for 7 years."
+  },
+  {
+   "id": "REQ-RES-01",
+   "area": "Resilience",
+   "text": "Survive the loss of a data-centre zone with no data loss and recovery within 15 minutes."
+  }
+ ],
+ "discovery": {
+  "estate": "on-prem",
+  "inventory": [
+   {
+    "id": "web-tier",
+    "system": "API gateway (web tier)",
+    "kind": "bank application",
+    "on_prem": "Reverse-proxy servers in the DMZ",
+    "disposition": "migrate",
+    "azure": "AKS web node pool behind Application Gateway WAF v2",
+    "observed": "entry point for all client traffic"
+   },
+   {
+    "id": "app-tier",
+    "system": "Order management service (application tier)",
+    "kind": "bank application",
+    "on_prem": "Application servers",
+    "disposition": "migrate",
+    "azure": "AKS application node pool",
+    "observed": "15,925 calls observed, median 11.1 ms"
+   },
+   {
+    "id": "database",
+    "system": "Trading database (data tier)",
+    "kind": "bank platform",
+    "on_prem": "PostgreSQL on dedicated servers",
+    "disposition": "migrate",
+    "azure": "Azure Database for PostgreSQL Flexible Server, zone-redundant",
+    "observed": "29,434 calls observed, median 1.86 ms"
+   },
+   {
+    "id": "cache",
+    "system": "Exposure and screening cache",
+    "kind": "bank platform",
+    "on_prem": "In-memory cache cluster",
+    "disposition": "migrate",
+    "azure": "Azure Managed Redis",
+    "observed": "13,314 calls observed, median 0.39 ms"
+   },
+   {
+    "id": "messaging",
+    "system": "Audit event broker",
+    "kind": "bank platform",
+    "on_prem": "Message broker",
+    "disposition": "migrate",
+    "azure": "Service Bus Premium",
+    "observed": "801 calls observed, median 0.61 ms"
+   },
+   {
+    "id": "documents",
+    "system": "Audit, report and settlement file store",
+    "kind": "bank platform",
+    "on_prem": "File server (NAS)",
+    "disposition": "migrate",
+    "azure": "Blob Storage with write-once retention",
+    "observed": "113 calls observed, median 0.61 ms"
+   },
+   {
+    "id": "identity",
+    "system": "Identity provider",
+    "kind": "bank platform",
+    "on_prem": "On-prem identity provider",
+    "disposition": "migrate",
+    "azure": "Microsoft Entra ID",
+    "observed": "token issuer seen on every request"
+   },
+   {
+    "id": "secrets",
+    "system": "Credential storage",
+    "kind": "bank platform",
+    "on_prem": "Properties files on servers",
+    "disposition": "replace",
+    "azure": "Key Vault (HSM-backed) with managed identities",
+    "observed": "credentials file found on the servers"
+   },
+   {
+    "id": "exchange",
+    "system": "Exchange order gateway",
+    "kind": "external (market)",
+    "on_prem": "FIX sessions from co-location",
+    "disposition": "stays on-prem",
+    "azure": "Reached over ExpressRoute",
+    "observed": "12,714 calls observed, median 5.68 ms"
+   },
+   {
+    "id": "marketdata",
+    "system": "Market-data feed",
+    "kind": "external (vendor)",
+    "on_prem": "Vendor feed handlers",
+    "disposition": "stays external",
+    "azure": "Vendor cloud delivery or ExpressRoute",
+    "observed": "420 calls observed, median 3.64 ms"
+   },
+   {
+    "id": "sanctions",
+    "system": "Sanctions screening service",
+    "kind": "external (vendor)",
+    "on_prem": "Vendor API",
+    "disposition": "stays external",
+    "azure": "Vendor API via firewall allow-list",
+    "observed": "200 calls observed, median 11.1 ms"
+   },
+   {
+    "id": "swift",
+    "system": "SWIFT gateway",
+    "kind": "external (network)",
+    "on_prem": "SWIFT Alliance gateway",
+    "disposition": "stays on-prem",
+    "azure": "Reached over ExpressRoute",
+    "observed": "configured"
+   },
+   {
+    "id": "refdata",
+    "system": "Reference-data mainframe",
+    "kind": "bank legacy",
+    "on_prem": "Mainframe",
+    "disposition": "stays on-prem",
+    "azure": "Reached over ExpressRoute",
+    "observed": "instrument master loaded from it at start of day"
+   }
+  ],
+  "observed_request_mix": {
+   "cancel_order": 0.095,
+   "order_status": 0.12,
+   "place_order": 0.703,
+   "positions": 0.081
+  },
+  "use_case_latency": {
+   "audit_stats": {
+    "calls": 3,
+    "errors": 0,
+    "mean_ms": 4.63,
+    "p50_ms": 5.68,
+    "p99_ms": 5.68
+   },
+   "cancel_order": {
+    "calls": 1515,
+    "errors": 0,
+    "mean_ms": 11.51,
+    "p50_ms": 11.1,
+    "p99_ms": 52.94
+   },
+   "order_status": {
+    "calls": 1914,
+    "errors": 0,
+    "mean_ms": 3.83,
+    "p50_ms": 2.33,
+    "p99_ms": 33.88
+   },
+   "place_order": {
+    "calls": 11199,
+    "errors": 0,
+    "mean_ms": 13.5,
+    "p50_ms": 13.88,
+    "p99_ms": 52.94
+   },
+   "positions": {
+    "calls": 1294,
+    "errors": 0,
+    "mean_ms": 4.41,
+    "p50_ms": 2.91,
+    "p99_ms": 42.35
+   }
+  },
+  "peak_requests_per_sec_observed": 859,
+  "capacity": {
+   "definition": "highest stepped rate with order p99 <= 100 ms, errors <= 0.1% and no shortfall",
+   "requests_per_sec": 1000,
+   "orders_per_sec": 701.8,
+   "steps": [
+    {
+     "target_rps": 300,
+     "achieved_rps": 304.4,
+     "orders_per_sec": 212.0,
+     "order_p50_ms": 9.99,
+     "order_p99_ms": 27.38,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 500,
+     "achieved_rps": 510.4,
+     "orders_per_sec": 354.1,
+     "order_p50_ms": 10.54,
+     "order_p99_ms": 21.89,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 700,
+     "achieved_rps": 695.9,
+     "orders_per_sec": 484.9,
+     "order_p50_ms": 13.19,
+     "order_p99_ms": 50.46,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 850,
+     "achieved_rps": 843.0,
+     "orders_per_sec": 597.2,
+     "order_p50_ms": 16.95,
+     "order_p99_ms": 37.52,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 1000,
+     "achieved_rps": 995.1,
+     "orders_per_sec": 701.8,
+     "order_p50_ms": 21.64,
+     "order_p99_ms": 48.84,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 1150,
+     "achieved_rps": 1130.1,
+     "orders_per_sec": 788.6,
+     "order_p50_ms": 40.28,
+     "order_p99_ms": 107.55,
+     "error_rate": 0.0,
+     "within_limits": false
+    }
+   ],
+   "limited_by_test_range": false
+  },
+  "cpu_seconds_per_request": {
+   "redis": 5.3e-05,
+   "idp": 0.0,
+   "externals": 0.000312,
+   "oms": 0.001456,
+   "gateway": 0.000618,
+   "postgres": 0.000876
+  },
+  "data": {
+   "orders": 11199,
+   "db_bytes_per_order": 651,
+   "db_total_mb": 19.7,
+   "audit_bytes_per_order": 278
+  },
+  "settlement": {
+   "trade_date": "2026-12-15",
+   "trades": 11195,
+   "instructions": 10437,
+   "swift_acked": 10437,
+   "seconds": 0.367,
+   "report": "2026-12-15/settlement-1797339557201.csv",
+   "trades_per_sec": 30504
+  },
+  "posture_findings": [
+   {
+    "id": "PRIV-04",
+    "finding": "Personal data is encrypted in the database, field by field",
+    "requirement": "REQ-PRIV-04"
+   },
+   {
+    "id": "SEC-15",
+    "finding": "No credential is stored in configuration files, process environment or logs",
+    "requirement": "REQ-SEC-09"
+   },
+   {
+    "id": "SEC-16",
+    "finding": "The cache refuses unauthenticated connections",
+    "requirement": "REQ-SEC-08"
+   }
+  ]
+ },
+ "sizing": {
+  "method": "CPU cost per request measured on the running estate x production peak rate / target utilisation",
+  "assumptions": [
+   "Peak of 22,000 orders/s is 31,429 requests/s at the production request mix.",
+   "Tiers run at 50% CPU at peak so one of three zones can fail without overload.",
+   "CPU cost per request scales linearly with load. This holds until a shared resource saturates, which only a full-scale run can show.",
+   "CPU costs were measured on this lab's application code. The bank's real code will have different costs; the method is what transfers."
+  ],
+  "peak_requests_per_sec": 31429,
+  "scale_factor_vs_lab": 31.3,
+  "vcpu_needed": {
+   "gateway": 40.1,
+   "oms": 106.5,
+   "postgres": 58.5,
+   "redis": 3.3
+  },
+  "web_nodes": 3,
+  "app_nodes": 9,
+  "db": {
+   "vcpu_needed": 58.5,
+   "fits_single_server": true,
+   "sku_vcores": 64,
+   "shards": 1
+  },
+  "db_growth_gb_per_year": 9023,
+  "audit_store_gb_at_retention": 26972,
+  "eod": {
+   "needed_trades_per_sec": 5556,
+   "lab_trades_per_sec": 30504,
+   "meets_at_lab_rate": true
+  },
+  "initial_from_on_prem_only": {
+   "vcpu_needed": {
+    "gateway": 38.8,
+    "oms": 91.5,
+    "postgres": 55.1,
+    "redis": 3.3
+   },
+   "web_nodes": 3,
+   "app_nodes": 6,
+   "db": {
+    "vcpu_needed": 55.1,
+    "fits_single_server": true,
+    "sku_vcores": 64,
+    "shards": 1
+   }
+  }
+ },
+ "cost": {
+  "scope": "Compute nodes and database compute only. Excludes storage, networking, firewall, ExpressRoute, Redis, Service Bus, licences and support.",
+  "hourly_usd": 30.18,
+  "always_on_month_usd": 22028,
+  "full_scale_burst_hours": 4,
+  "one_full_scale_burst_usd": 123,
+  "burst_as_share_of_month": 0.0056,
+  "prices": {
+   "fetched": "2026-12-15",
+   "currency": "USD",
+   "region": "uksouth",
+   "source": "prices.azure.com retail price API",
+   "vm_d16ds_v5_hour": 1.048,
+   "vm_d16ds_v5_spot_hour": 0.19367,
+   "postgres_memopt_vcore_hour": 0.1375
+  }
+ },
+ "template": {
+  "checks": [
+   {
+    "requirement": "REQ-SEC-06",
+    "check": "Storage has no public network access",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-06",
+    "check": "Key Vault has no public network access",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-06",
+    "check": "Service Bus has no public network access",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-06",
+    "check": "Database is reachable only on the private network",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-06",
+    "check": "Kubernetes API server is private",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-06",
+    "check": "Private endpoints exist for Key Vault, Storage, Service Bus and Redis",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-06",
+    "check": "Application and data subnets are behind deny-by-default network rules",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-06",
+    "check": "Outbound traffic is forced through the firewall",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-05",
+    "check": "Web application firewall is in blocking mode",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-07",
+    "check": "TLS 1.2 or later everywhere",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-PRIV-04",
+    "check": "Storage is encrypted with the bank's own key, twice",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-PRIV-04",
+    "check": "Database is encrypted with the bank's own key",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-PRIV-04",
+    "check": "Keys are HSM-backed, rotate, and cannot be purged",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-PRIV-04",
+    "check": "Virtual machine disks are encrypted at the host",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-07",
+    "check": "Cache accepts encrypted connections only",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-09",
+    "check": "Storage rejects shared keys (Entra identities only)",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-09",
+    "check": "Service Bus rejects shared keys",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-09",
+    "check": "Cache rejects access keys",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-09",
+    "check": "Database rejects passwords (Entra identities only)",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-09",
+    "check": "Kubernetes has no local accounts and uses workload identity",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-09",
+    "check": "Key Vault access is by role, per workload identity",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-PRIV-08",
+    "check": "Every resource is in an approved UK region",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-PRIV-08",
+    "check": "A policy blocks creation outside the UK",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-PRIV-09",
+    "check": "Audit trail is write-once for at least 2555 days",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-RES-01",
+    "check": "Database fails over across zones with geo-redundant backups",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-RES-01",
+    "check": "Compute is spread across three zones",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-RES-01",
+    "check": "Messaging, cache and storage survive a zone loss",
+    "passed": true
+   },
+   {
+    "requirement": "REQ-SEC-10",
+    "check": "Audit logs from every data service go to central monitoring",
+    "passed": true
+   }
+  ],
+  "compiler_warnings": [],
+  "resources": 57,
+  "self_test": [
+   {
+    "weakening": "storage opened to the internet",
+    "caught": true,
+    "by": [
+     "Storage has no public network access"
+    ]
+   },
+   {
+    "weakening": "storage shared keys allowed",
+    "caught": true,
+    "by": [
+     "Storage rejects shared keys (Entra identities only)"
+    ]
+   },
+   {
+    "weakening": "database password logins allowed",
+    "caught": true,
+    "by": [
+     "Database rejects passwords (Entra identities only)"
+    ]
+   },
+   {
+    "weakening": "database high availability removed",
+    "caught": true,
+    "by": [
+     "Database fails over across zones with geo-redundant backups"
+    ]
+   },
+   {
+    "weakening": "Key Vault purge protection off",
+    "caught": true,
+    "by": [
+     "Keys are HSM-backed, rotate, and cannot be purged"
+    ]
+   },
+   {
+    "weakening": "Kubernetes API made public",
+    "caught": true,
+    "by": [
+     "Kubernetes API server is private"
+    ]
+   },
+   {
+    "weakening": "WAF switched to detect-only",
+    "caught": true,
+    "by": [
+     "Web application firewall is in blocking mode"
+    ]
+   },
+   {
+    "weakening": "resource moved to a US region",
+    "caught": true,
+    "by": [
+     "Every resource is in an approved UK region"
+    ]
+   },
+   {
+    "weakening": "audit retention cut to 30 days",
+    "caught": true,
+    "by": [
+     "Audit trail is write-once for at least 2555 days"
+    ]
+   },
+   {
+    "weakening": "Service Bus shared keys allowed",
+    "caught": true,
+    "by": [
+     "Service Bus rejects shared keys"
+    ]
+   }
+  ]
+ },
+ "onprem": {
+  "tests": [
+   {
+    "cid": "UC1",
+    "title": "Client signs in and is recognised",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc1_login",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.05
+   },
+   {
+    "cid": "UC2",
+    "title": "Limit order is risk-checked, routed and fully filled",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_full_fill",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.081
+   },
+   {
+    "cid": "UC2",
+    "title": "Market order fills at the live market price",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_market_order",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.685
+   },
+   {
+    "cid": "UC2",
+    "title": "A retried order is not executed twice",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_idempotent",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.084
+   },
+   {
+    "cid": "UC2",
+    "title": "Order priced far from the market is rejected",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_price_collar",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.053
+   },
+   {
+    "cid": "UC2",
+    "title": "Per-order and credit limits are enforced",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_limits",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.106
+   },
+   {
+    "cid": "UC2",
+    "title": "Sanctioned client cannot trade",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_sanctions",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.052
+   },
+   {
+    "cid": "UC2",
+    "title": "Unknown instrument is refused",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_unknown_instrument",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.073
+   },
+   {
+    "cid": "UC3",
+    "title": "Working order can be cancelled; a filled one cannot",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc3_cancel",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.114
+   },
+   {
+    "cid": "UC4",
+    "title": "Order status and blotter with filters",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc4_blotter",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.106
+   },
+   {
+    "cid": "UC5",
+    "title": "Positions and profit-and-loss are correct after buys and sells",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc5_positions",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.11
+   },
+   {
+    "cid": "UC7",
+    "title": "End-of-day settlement nets trades, instructs SWIFT once and files a report",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc7_settlement",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.152
+   },
+   {
+    "cid": "UC8",
+    "title": "Compliance trade report is produced and its checksum verifies",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc8_trade_report",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.089
+   },
+   {
+    "cid": "UC9",
+    "title": "Operations onboards a client who can then trade",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc9_onboarding",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.098
+   },
+   {
+    "cid": "UC10",
+    "title": "Exchange outage: orders fail safely and trading resumes afterwards",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc10_exchange_outage",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.117
+   },
+   {
+    "cid": "UC10",
+    "title": "Flaky exchange: retries never create duplicate trades",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc10_flaky_exchange",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.57
+   },
+   {
+    "cid": "UC11",
+    "title": "Every order outcome reaches the audit trail",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc11_audit_complete",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.556
+   },
+   {
+    "cid": "PRIV-01",
+    "title": "Traders see masked personal data; authorised staff see it in full",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-01",
+    "target_control": false,
+    "test": "test_masking",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.091
+   },
+   {
+    "cid": "PRIV-02",
+    "title": "Every clear-text read of personal data is recorded with who did it",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-02",
+    "target_control": false,
+    "test": "test_pii_access_logged",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.066
+   },
+   {
+    "cid": "PRIV-03",
+    "title": "Personal data never appears in application logs or telemetry",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-03",
+    "target_control": false,
+    "test": "test_no_pii_in_logs",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.081
+   },
+   {
+    "cid": "PRIV-04",
+    "title": "Personal data is encrypted in the database, field by field",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-04",
+    "target_control": true,
+    "test": "test_pii_encrypted_at_rest",
+    "outcome": "baseline-gap",
+    "detail": "tests/test_privacy.py:59: AssertionError",
+    "seconds": 0.053
+   },
+   {
+    "cid": "PRIV-05",
+    "title": "Audit trail, reports, cache and message queue hold no personal data",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-03",
+    "target_control": false,
+    "test": "test_no_pii_downstream",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.423
+   },
+   {
+    "cid": "PRIV-06",
+    "title": "Third parties receive only the minimum personal data they need",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-05",
+    "target_control": false,
+    "test": "test_data_minimisation",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.078
+   },
+   {
+    "cid": "PRIV-07",
+    "title": "Right to erasure: personal data is removed, trading stops, trade records are kept",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-06",
+    "target_control": false,
+    "test": "test_erasure",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.101
+   },
+   {
+    "cid": "PRIV-08",
+    "title": "Only synthetic data is present in the test estate",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-07",
+    "target_control": false,
+    "test": "test_synthetic_only",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.015
+   },
+   {
+    "cid": "SEC-01",
+    "title": "Requests without a valid token are refused",
+    "category": "security",
+    "requirement": "REQ-SEC-01",
+    "target_control": false,
+    "test": "test_no_or_garbage_token",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.045
+   },
+   {
+    "cid": "SEC-02",
+    "title": "Expired tokens are refused",
+    "category": "security",
+    "requirement": "REQ-SEC-01",
+    "target_control": false,
+    "test": "test_expired",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.035
+   },
+   {
+    "cid": "SEC-03",
+    "title": "Tokens for another audience or from another identity provider are refused",
+    "category": "security",
+    "requirement": "REQ-SEC-01",
+    "target_control": false,
+    "test": "test_wrong_audience_or_issuer",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.088
+   },
+   {
+    "cid": "SEC-04",
+    "title": "Forged tokens are refused (attacker key, unsigned, algorithm confusion)",
+    "category": "security",
+    "requirement": "REQ-SEC-01",
+    "target_control": false,
+    "test": "test_forged_tokens",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.123
+   },
+   {
+    "cid": "SEC-05",
+    "title": "One client cannot see or cancel another client's orders",
+    "category": "security",
+    "requirement": "REQ-SEC-02",
+    "target_control": false,
+    "test": "test_tenant_isolation",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.128
+   },
+   {
+    "cid": "SEC-06",
+    "title": "A client cannot trade as someone else by naming them in the request",
+    "category": "security",
+    "requirement": "REQ-SEC-02",
+    "target_control": false,
+    "test": "test_client_spoofing",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.131
+   },
+   {
+    "cid": "SEC-07",
+    "title": "Staff functions require the right role",
+    "category": "security",
+    "requirement": "REQ-SEC-03",
+    "target_control": false,
+    "test": "test_role_separation",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.065
+   },
+   {
+    "cid": "SEC-08",
+    "title": "SQL injection attempts are rejected and do no damage",
+    "category": "security",
+    "requirement": "REQ-SEC-04",
+    "target_control": false,
+    "test": "test_sql_injection",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.075
+   },
+   {
+    "cid": "SEC-09",
+    "title": "Malformed, oversized and out-of-range input is refused",
+    "category": "security",
+    "requirement": "REQ-SEC-04",
+    "target_control": false,
+    "test": "test_input_validation",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.145
+   },
+   {
+    "cid": "SEC-10",
+    "title": "Per-client rate limiting throttles a flood",
+    "category": "security",
+    "requirement": "REQ-SEC-05",
+    "target_control": false,
+    "test": "test_rate_limit",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 1.283
+   },
+   {
+    "cid": "SEC-11",
+    "title": "The application tier cannot be called directly, bypassing the web tier",
+    "category": "security",
+    "requirement": "REQ-SEC-06",
+    "target_control": false,
+    "test": "test_app_tier_not_directly_callable",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.052
+   },
+   {
+    "cid": "SEC-12",
+    "title": "Only published routes exist; path tricks are refused",
+    "category": "security",
+    "requirement": "REQ-SEC-04",
+    "target_control": false,
+    "test": "test_route_allow_list",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.056
+   },
+   {
+    "cid": "SEC-13",
+    "title": "Responses carry security headers and errors reveal no internals",
+    "category": "security",
+    "requirement": "REQ-SEC-07",
+    "target_control": false,
+    "test": "test_headers_and_error_hygiene",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.038
+   },
+   {
+    "cid": "SEC-14",
+    "title": "Database refuses wrong credentials; the application account is not an administrator",
+    "category": "security",
+    "requirement": "REQ-SEC-08",
+    "target_control": false,
+    "test": "test_database_access",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.016
+   },
+   {
+    "cid": "SEC-15",
+    "title": "No credential is stored in configuration files, process environment or logs",
+    "category": "security",
+    "requirement": "REQ-SEC-09",
+    "target_control": true,
+    "test": "test_no_secrets_at_rest",
+    "outcome": "baseline-gap",
+    "detail": "tests/test_security.py:188: AssertionError",
+    "seconds": 0.001
+   },
+   {
+    "cid": "SEC-16",
+    "title": "The cache refuses unauthenticated connections",
+    "category": "security",
+    "requirement": "REQ-SEC-08",
+    "target_control": true,
+    "test": "test_cache_requires_auth",
+    "outcome": "baseline-gap",
+    "detail": "tests/test_security.py:194: Failed",
+    "seconds": 0.001
+   },
+   {
+    "cid": "SEC-17",
+    "title": "Key Vault: each workload identity can read only its own secrets",
+    "category": "security",
+    "requirement": "REQ-SEC-09",
+    "target_control": false,
+    "test": "test_key_vault_least_privilege",
+    "outcome": "not-applicable",
+    "detail": "",
+    "seconds": 0.0
+   },
+   {
+    "cid": "SEC-18",
+    "title": "Storage refuses anonymous access and wrong keys",
+    "category": "security",
+    "requirement": "REQ-SEC-08",
+    "target_control": false,
+    "test": "test_storage_access",
+    "outcome": "not-applicable",
+    "detail": "",
+    "seconds": 0.0
+   }
+  ],
+  "capacity": {
+   "definition": "highest stepped rate with order p99 <= 100 ms, errors <= 0.1% and no shortfall",
+   "requests_per_sec": 1000,
+   "orders_per_sec": 701.8,
+   "steps": [
+    {
+     "target_rps": 300,
+     "achieved_rps": 304.4,
+     "orders_per_sec": 212.0,
+     "order_p50_ms": 9.99,
+     "order_p99_ms": 27.38,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 500,
+     "achieved_rps": 510.4,
+     "orders_per_sec": 354.1,
+     "order_p50_ms": 10.54,
+     "order_p99_ms": 21.89,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 700,
+     "achieved_rps": 695.9,
+     "orders_per_sec": 484.9,
+     "order_p50_ms": 13.19,
+     "order_p99_ms": 50.46,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 850,
+     "achieved_rps": 843.0,
+     "orders_per_sec": 597.2,
+     "order_p50_ms": 16.95,
+     "order_p99_ms": 37.52,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 1000,
+     "achieved_rps": 995.1,
+     "orders_per_sec": 701.8,
+     "order_p50_ms": 21.64,
+     "order_p99_ms": 48.84,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 1150,
+     "achieved_rps": 1130.1,
+     "orders_per_sec": 788.6,
+     "order_p50_ms": 40.28,
+     "order_p99_ms": 107.55,
+     "error_rate": 0.0,
+     "within_limits": false
+    }
+   ],
+   "limited_by_test_range": false
+  },
+  "rates": {
+   "steady_rps": 164,
+   "burst_rps": 800
+  },
+  "phases": [
+   {
+    "phase": "warm-up",
+    "seconds": 6,
+    "target_rps": 164,
+    "achieved_rps": 170.2,
+    "orders_per_sec": 118.2,
+    "requests": 1021,
+    "errors": 0,
+    "shed": 0,
+    "error_rate": 0.0,
+    "ops": {
+     "place_order": {
+      "count": 709,
+      "errors": 0,
+      "p50_ms": 11.02,
+      "p95_ms": 25.29,
+      "p99_ms": 29.46,
+      "max_ms": 40.13
+     },
+     "cancel_order": {
+      "count": 86,
+      "errors": 0,
+      "p50_ms": 8.63,
+      "p95_ms": 11.0,
+      "p99_ms": 13.03,
+      "max_ms": 13.03
+     },
+     "order_status": {
+      "count": 152,
+      "errors": 0,
+      "p50_ms": 2.66,
+      "p95_ms": 4.13,
+      "p99_ms": 5.94,
+      "max_ms": 6.55
+     },
+     "positions": {
+      "count": 74,
+      "errors": 0,
+      "p50_ms": 2.67,
+      "p95_ms": 4.2,
+      "p99_ms": 5.28,
+      "max_ms": 5.28
+     }
+    }
+   },
+   {
+    "phase": "steady",
+    "seconds": 20,
+    "target_rps": 164,
+    "achieved_rps": 166.9,
+    "orders_per_sec": 118.3,
+    "requests": 3338,
+    "errors": 0,
+    "shed": 0,
+    "error_rate": 0.0,
+    "ops": {
+     "place_order": {
+      "count": 2366,
+      "errors": 0,
+      "p50_ms": 10.21,
+      "p95_ms": 13.99,
+      "p99_ms": 17.02,
+      "max_ms": 26.54
+     },
+     "cancel_order": {
+      "count": 309,
+      "errors": 0,
+      "p50_ms": 8.22,
+      "p95_ms": 11.56,
+      "p99_ms": 14.49,
+      "max_ms": 23.17
+     },
+     "order_status": {
+      "count": 386,
+      "errors": 0,
+      "p50_ms": 2.58,
+      "p95_ms": 4.35,
+      "p99_ms": 6.15,
+      "max_ms": 7.76
+     },
+     "positions": {
+      "count": 277,
+      "errors": 0,
+      "p50_ms": 2.64,
+      "p95_ms": 4.45,
+      "p99_ms": 6.52,
+      "max_ms": 9.44
+     }
+    }
+   },
+   {
+    "phase": "market-open burst",
+    "seconds": 12,
+    "target_rps": 800,
+    "achieved_rps": 800.0,
+    "orders_per_sec": 561.4,
+    "requests": 9600,
+    "errors": 0,
+    "shed": 0,
+    "error_rate": 0.0,
+    "ops": {
+     "place_order": {
+      "count": 6737,
+      "errors": 0,
+      "p50_ms": 15.33,
+      "p95_ms": 30.21,
+      "p99_ms": 73.48,
+      "max_ms": 152.28
+     },
+     "cancel_order": {
+      "count": 928,
+      "errors": 0,
+      "p50_ms": 13.18,
+      "p95_ms": 28.68,
+      "p99_ms": 86.78,
+      "max_ms": 162.26
+     },
+     "order_status": {
+      "count": 1162,
+      "errors": 0,
+      "p50_ms": 4.82,
+      "p95_ms": 15.3,
+      "p99_ms": 55.63,
+      "max_ms": 114.54
+     },
+     "positions": {
+      "count": 773,
+      "errors": 0,
+      "p50_ms": 5.67,
+      "p95_ms": 15.34,
+      "p99_ms": 74.39,
+      "max_ms": 121.64
+     }
+    }
+   },
+   {
+    "phase": "recovery",
+    "seconds": 12,
+    "target_rps": 164,
+    "achieved_rps": 163.6,
+    "orders_per_sec": 115.6,
+    "requests": 1963,
+    "errors": 0,
+    "shed": 0,
+    "error_rate": 0.0,
+    "ops": {
+     "place_order": {
+      "count": 1387,
+      "errors": 0,
+      "p50_ms": 10.01,
+      "p95_ms": 13.94,
+      "p99_ms": 16.41,
+      "max_ms": 23.15
+     },
+     "cancel_order": {
+      "count": 192,
+      "errors": 0,
+      "p50_ms": 8.02,
+      "p95_ms": 12.28,
+      "p99_ms": 19.27,
+      "max_ms": 19.68
+     },
+     "order_status": {
+      "count": 214,
+      "errors": 0,
+      "p50_ms": 2.45,
+      "p95_ms": 4.16,
+      "p99_ms": 5.16,
+      "max_ms": 5.22
+     },
+     "positions": {
+      "count": 170,
+      "errors": 0,
+      "p50_ms": 3.05,
+      "p95_ms": 5.13,
+      "p99_ms": 7.74,
+      "max_ms": 12.55
+     }
+    }
+   }
+  ],
+  "cpu_per_request": {
+   "redis": 5.3e-05,
+   "idp": 0.0,
+   "externals": 0.000312,
+   "oms": 0.001456,
+   "gateway": 0.000618,
+   "postgres": 0.000876
+  },
+  "integrity": {
+   "orders": 11199,
+   "trades": 11195,
+   "orders_never_completed": 0,
+   "executed_orders_without_exactly_one_trade": 0,
+   "positions_not_matching_trades": 0,
+   "audit_events_produced": 12714,
+   "audit_events_stored": 12714,
+   "reconciles": true
+  },
+  "data": {
+   "orders": 11199,
+   "db_bytes_per_order": 651,
+   "db_total_mb": 19.7,
+   "audit_bytes_per_order": 278
+  },
+  "settlement": {
+   "trade_date": "2026-12-15",
+   "trades": 11195,
+   "instructions": 10437,
+   "swift_acked": 10437,
+   "seconds": 0.367,
+   "report": "2026-12-15/settlement-1797339557201.csv",
+   "trades_per_sec": 30504
+  },
+  "telemetry": {
+   "use_cases": {
+    "audit_stats": {
+     "calls": 3,
+     "errors": 0,
+     "mean_ms": 4.63,
+     "p50_ms": 5.68,
+     "p99_ms": 5.68
+    },
+    "cancel_order": {
+     "calls": 1515,
+     "errors": 0,
+     "mean_ms": 11.51,
+     "p50_ms": 11.1,
+     "p99_ms": 52.94
+    },
+    "order_status": {
+     "calls": 1914,
+     "errors": 0,
+     "mean_ms": 3.83,
+     "p50_ms": 2.33,
+     "p99_ms": 33.88
+    },
+    "place_order": {
+     "calls": 11199,
+     "errors": 0,
+     "mean_ms": 13.5,
+     "p50_ms": 13.88,
+     "p99_ms": 52.94
+    },
+    "positions": {
+     "calls": 1294,
+     "errors": 0,
+     "mean_ms": 4.41,
+     "p50_ms": 2.91,
+     "p99_ms": 42.35
+    }
+   },
+   "dependencies": {
+    "app-tier": {
+     "calls": 15925,
+     "errors": 0,
+     "mean_ms": 11.33,
+     "p50_ms": 11.1,
+     "p99_ms": 52.94
+    },
+    "cache": {
+     "calls": 13314,
+     "errors": 0,
+     "mean_ms": 0.68,
+     "p50_ms": 0.39,
+     "p99_ms": 4.55
+    },
+    "database": {
+     "calls": 29434,
+     "errors": 0,
+     "mean_ms": 2.58,
+     "p50_ms": 1.86,
+     "p99_ms": 13.88
+    },
+    "documents": {
+     "calls": 113,
+     "errors": 0,
+     "mean_ms": 0.85,
+     "p50_ms": 0.61,
+     "p99_ms": 3.64
+    },
+    "exchange": {
+     "calls": 12714,
+     "errors": 0,
+     "mean_ms": 5.09,
+     "p50_ms": 5.68,
+     "p99_ms": 11.1
+    },
+    "marketdata": {
+     "calls": 420,
+     "errors": 0,
+     "mean_ms": 3.21,
+     "p50_ms": 3.64,
+     "p99_ms": 7.11
+    },
+    "messaging": {
+     "calls": 801,
+     "errors": 0,
+     "mean_ms": 0.86,
+     "p50_ms": 0.61,
+     "p99_ms": 5.68
+    },
+    "sanctions": {
+     "calls": 200,
+     "errors": 0,
+     "mean_ms": 10.15,
+     "p50_ms": 11.1,
+     "p99_ms": 21.68
+    }
+   },
+   "peak_rps": 859
+  }
+ },
+ "azure": {
+  "tests": [
+   {
+    "cid": "UC1",
+    "title": "Client signs in and is recognised",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc1_login",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.06
+   },
+   {
+    "cid": "UC2",
+    "title": "Limit order is risk-checked, routed and fully filled",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_full_fill",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.083
+   },
+   {
+    "cid": "UC2",
+    "title": "Market order fills at the live market price",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_market_order",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.689
+   },
+   {
+    "cid": "UC2",
+    "title": "A retried order is not executed twice",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_idempotent",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.078
+   },
+   {
+    "cid": "UC2",
+    "title": "Order priced far from the market is rejected",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_price_collar",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.063
+   },
+   {
+    "cid": "UC2",
+    "title": "Per-order and credit limits are enforced",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_limits",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.104
+   },
+   {
+    "cid": "UC2",
+    "title": "Sanctioned client cannot trade",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_sanctions",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.061
+   },
+   {
+    "cid": "UC2",
+    "title": "Unknown instrument is refused",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc2_unknown_instrument",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.069
+   },
+   {
+    "cid": "UC3",
+    "title": "Working order can be cancelled; a filled one cannot",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc3_cancel",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.104
+   },
+   {
+    "cid": "UC4",
+    "title": "Order status and blotter with filters",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc4_blotter",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.087
+   },
+   {
+    "cid": "UC5",
+    "title": "Positions and profit-and-loss are correct after buys and sells",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc5_positions",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.105
+   },
+   {
+    "cid": "UC7",
+    "title": "End-of-day settlement nets trades, instructs SWIFT once and files a report",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc7_settlement",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.188
+   },
+   {
+    "cid": "UC8",
+    "title": "Compliance trade report is produced and its checksum verifies",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc8_trade_report",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.112
+   },
+   {
+    "cid": "UC9",
+    "title": "Operations onboards a client who can then trade",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc9_onboarding",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.1
+   },
+   {
+    "cid": "UC10",
+    "title": "Exchange outage: orders fail safely and trading resumes afterwards",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc10_exchange_outage",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.124
+   },
+   {
+    "cid": "UC10",
+    "title": "Flaky exchange: retries never create duplicate trades",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc10_flaky_exchange",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.805
+   },
+   {
+    "cid": "UC11",
+    "title": "Every order outcome reaches the audit trail",
+    "category": "functional",
+    "requirement": null,
+    "target_control": false,
+    "test": "test_uc11_audit_complete",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.619
+   },
+   {
+    "cid": "PRIV-01",
+    "title": "Traders see masked personal data; authorised staff see it in full",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-01",
+    "target_control": false,
+    "test": "test_masking",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.08
+   },
+   {
+    "cid": "PRIV-02",
+    "title": "Every clear-text read of personal data is recorded with who did it",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-02",
+    "target_control": false,
+    "test": "test_pii_access_logged",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.056
+   },
+   {
+    "cid": "PRIV-03",
+    "title": "Personal data never appears in application logs or telemetry",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-03",
+    "target_control": false,
+    "test": "test_no_pii_in_logs",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.07
+   },
+   {
+    "cid": "PRIV-04",
+    "title": "Personal data is encrypted in the database, field by field",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-04",
+    "target_control": true,
+    "test": "test_pii_encrypted_at_rest",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.139
+   },
+   {
+    "cid": "PRIV-05",
+    "title": "Audit trail, reports, cache and message queue hold no personal data",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-03",
+    "target_control": false,
+    "test": "test_no_pii_downstream",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.811
+   },
+   {
+    "cid": "PRIV-06",
+    "title": "Third parties receive only the minimum personal data they need",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-05",
+    "target_control": false,
+    "test": "test_data_minimisation",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.081
+   },
+   {
+    "cid": "PRIV-07",
+    "title": "Right to erasure: personal data is removed, trading stops, trade records are kept",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-06",
+    "target_control": false,
+    "test": "test_erasure",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.119
+   },
+   {
+    "cid": "PRIV-08",
+    "title": "Only synthetic data is present in the test estate",
+    "category": "privacy",
+    "requirement": "REQ-PRIV-07",
+    "target_control": false,
+    "test": "test_synthetic_only",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.016
+   },
+   {
+    "cid": "SEC-01",
+    "title": "Requests without a valid token are refused",
+    "category": "security",
+    "requirement": "REQ-SEC-01",
+    "target_control": false,
+    "test": "test_no_or_garbage_token",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.04
+   },
+   {
+    "cid": "SEC-02",
+    "title": "Expired tokens are refused",
+    "category": "security",
+    "requirement": "REQ-SEC-01",
+    "target_control": false,
+    "test": "test_expired",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.058
+   },
+   {
+    "cid": "SEC-03",
+    "title": "Tokens for another audience or from another identity provider are refused",
+    "category": "security",
+    "requirement": "REQ-SEC-01",
+    "target_control": false,
+    "test": "test_wrong_audience_or_issuer",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.083
+   },
+   {
+    "cid": "SEC-04",
+    "title": "Forged tokens are refused (attacker key, unsigned, algorithm confusion)",
+    "category": "security",
+    "requirement": "REQ-SEC-01",
+    "target_control": false,
+    "test": "test_forged_tokens",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.176
+   },
+   {
+    "cid": "SEC-05",
+    "title": "One client cannot see or cancel another client's orders",
+    "category": "security",
+    "requirement": "REQ-SEC-02",
+    "target_control": false,
+    "test": "test_tenant_isolation",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.122
+   },
+   {
+    "cid": "SEC-06",
+    "title": "A client cannot trade as someone else by naming them in the request",
+    "category": "security",
+    "requirement": "REQ-SEC-02",
+    "target_control": false,
+    "test": "test_client_spoofing",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.153
+   },
+   {
+    "cid": "SEC-07",
+    "title": "Staff functions require the right role",
+    "category": "security",
+    "requirement": "REQ-SEC-03",
+    "target_control": false,
+    "test": "test_role_separation",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.063
+   },
+   {
+    "cid": "SEC-08",
+    "title": "SQL injection attempts are rejected and do no damage",
+    "category": "security",
+    "requirement": "REQ-SEC-04",
+    "target_control": false,
+    "test": "test_sql_injection",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.113
+   },
+   {
+    "cid": "SEC-09",
+    "title": "Malformed, oversized and out-of-range input is refused",
+    "category": "security",
+    "requirement": "REQ-SEC-04",
+    "target_control": false,
+    "test": "test_input_validation",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.137
+   },
+   {
+    "cid": "SEC-10",
+    "title": "Per-client rate limiting throttles a flood",
+    "category": "security",
+    "requirement": "REQ-SEC-05",
+    "target_control": false,
+    "test": "test_rate_limit",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 1.306
+   },
+   {
+    "cid": "SEC-11",
+    "title": "The application tier cannot be called directly, bypassing the web tier",
+    "category": "security",
+    "requirement": "REQ-SEC-06",
+    "target_control": false,
+    "test": "test_app_tier_not_directly_callable",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.062
+   },
+   {
+    "cid": "SEC-12",
+    "title": "Only published routes exist; path tricks are refused",
+    "category": "security",
+    "requirement": "REQ-SEC-04",
+    "target_control": false,
+    "test": "test_route_allow_list",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.051
+   },
+   {
+    "cid": "SEC-13",
+    "title": "Responses carry security headers and errors reveal no internals",
+    "category": "security",
+    "requirement": "REQ-SEC-07",
+    "target_control": false,
+    "test": "test_headers_and_error_hygiene",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.05
+   },
+   {
+    "cid": "SEC-14",
+    "title": "Database refuses wrong credentials; the application account is not an administrator",
+    "category": "security",
+    "requirement": "REQ-SEC-08",
+    "target_control": false,
+    "test": "test_database_access",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.017
+   },
+   {
+    "cid": "SEC-15",
+    "title": "No credential is stored in configuration files, process environment or logs",
+    "category": "security",
+    "requirement": "REQ-SEC-09",
+    "target_control": true,
+    "test": "test_no_secrets_at_rest",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.001
+   },
+   {
+    "cid": "SEC-16",
+    "title": "The cache refuses unauthenticated connections",
+    "category": "security",
+    "requirement": "REQ-SEC-08",
+    "target_control": true,
+    "test": "test_cache_requires_auth",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 3.651
+   },
+   {
+    "cid": "SEC-17",
+    "title": "Key Vault: each workload identity can read only its own secrets",
+    "category": "security",
+    "requirement": "REQ-SEC-09",
+    "target_control": false,
+    "test": "test_key_vault_least_privilege",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.231
+   },
+   {
+    "cid": "SEC-18",
+    "title": "Storage refuses anonymous access and wrong keys",
+    "category": "security",
+    "requirement": "REQ-SEC-08",
+    "target_control": false,
+    "test": "test_storage_access",
+    "outcome": "passed",
+    "detail": "",
+    "seconds": 0.344
+   }
+  ],
+  "capacity": {
+   "definition": "highest stepped rate with order p99 <= 100 ms, errors <= 0.1% and no shortfall",
+   "requests_per_sec": 1000,
+   "orders_per_sec": 696.5,
+   "steps": [
+    {
+     "target_rps": 300,
+     "achieved_rps": 301.1,
+     "orders_per_sec": 211.6,
+     "order_p50_ms": 13.59,
+     "order_p99_ms": 38.98,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 500,
+     "achieved_rps": 501.8,
+     "orders_per_sec": 351.8,
+     "order_p50_ms": 15.59,
+     "order_p99_ms": 41.3,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 700,
+     "achieved_rps": 696.1,
+     "orders_per_sec": 488.9,
+     "order_p50_ms": 19.04,
+     "order_p99_ms": 52.0,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 850,
+     "achieved_rps": 847.2,
+     "orders_per_sec": 594.3,
+     "order_p50_ms": 22.49,
+     "order_p99_ms": 68.21,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 1000,
+     "achieved_rps": 995.8,
+     "orders_per_sec": 696.5,
+     "order_p50_ms": 35.74,
+     "order_p99_ms": 99.09,
+     "error_rate": 0.0,
+     "within_limits": true
+    },
+    {
+     "target_rps": 1150,
+     "achieved_rps": 1156.8,
+     "orders_per_sec": 808.6,
+     "order_p50_ms": 174.81,
+     "order_p99_ms": 3105.01,
+     "error_rate": 0.0,
+     "within_limits": false
+    }
+   ],
+   "limited_by_test_range": false
+  },
+  "rates": {
+   "steady_rps": 164,
+   "burst_rps": 800
+  },
+  "phases": [
+   {
+    "phase": "warm-up",
+    "seconds": 6,
+    "target_rps": 164,
+    "achieved_rps": 168.7,
+    "orders_per_sec": 118.5,
+    "requests": 1012,
+    "errors": 0,
+    "shed": 0,
+    "error_rate": 0.0,
+    "ops": {
+     "place_order": {
+      "count": 711,
+      "errors": 0,
+      "p50_ms": 15.53,
+      "p95_ms": 31.6,
+      "p99_ms": 37.62,
+      "max_ms": 44.97
+     },
+     "cancel_order": {
+      "count": 81,
+      "errors": 0,
+      "p50_ms": 11.93,
+      "p95_ms": 16.7,
+      "p99_ms": 21.96,
+      "max_ms": 21.96
+     },
+     "order_status": {
+      "count": 149,
+      "errors": 0,
+      "p50_ms": 2.81,
+      "p95_ms": 5.53,
+      "p99_ms": 6.91,
+      "max_ms": 14.07
+     },
+     "positions": {
+      "count": 71,
+      "errors": 0,
+      "p50_ms": 2.67,
+      "p95_ms": 4.49,
+      "p99_ms": 7.37,
+      "max_ms": 7.37
+     }
+    }
+   },
+   {
+    "phase": "steady",
+    "seconds": 20,
+    "target_rps": 164,
+    "achieved_rps": 167.7,
+    "orders_per_sec": 118.5,
+    "requests": 3354,
+    "errors": 0,
+    "shed": 0,
+    "error_rate": 0.0,
+    "ops": {
+     "place_order": {
+      "count": 2369,
+      "errors": 0,
+      "p50_ms": 13.56,
+      "p95_ms": 18.33,
+      "p99_ms": 23.31,
+      "max_ms": 32.28
+     },
+     "cancel_order": {
+      "count": 310,
+      "errors": 0,
+      "p50_ms": 11.81,
+      "p95_ms": 15.79,
+      "p99_ms": 19.87,
+      "max_ms": 29.67
+     },
+     "order_status": {
+      "count": 400,
+      "errors": 0,
+      "p50_ms": 2.66,
+      "p95_ms": 4.89,
+      "p99_ms": 6.32,
+      "max_ms": 9.02
+     },
+     "positions": {
+      "count": 275,
+      "errors": 0,
+      "p50_ms": 2.68,
+      "p95_ms": 5.1,
+      "p99_ms": 8.04,
+      "max_ms": 9.41
+     }
+    }
+   },
+   {
+    "phase": "market-open burst",
+    "seconds": 12,
+    "target_rps": 800,
+    "achieved_rps": 804.4,
+    "orders_per_sec": 568.5,
+    "requests": 9653,
+    "errors": 0,
+    "shed": 0,
+    "error_rate": 0.0,
+    "ops": {
+     "place_order": {
+      "count": 6822,
+      "errors": 0,
+      "p50_ms": 22.71,
+      "p95_ms": 44.94,
+      "p99_ms": 65.77,
+      "max_ms": 114.01
+     },
+     "cancel_order": {
+      "count": 911,
+      "errors": 0,
+      "p50_ms": 20.44,
+      "p95_ms": 42.69,
+      "p99_ms": 58.94,
+      "max_ms": 140.56
+     },
+     "order_status": {
+      "count": 1147,
+      "errors": 0,
+      "p50_ms": 6.92,
+      "p95_ms": 20.03,
+      "p99_ms": 30.02,
+      "max_ms": 61.28
+     },
+     "positions": {
+      "count": 773,
+      "errors": 0,
+      "p50_ms": 7.73,
+      "p95_ms": 20.0,
+      "p99_ms": 44.01,
+      "max_ms": 58.6
+     }
+    }
+   },
+   {
+    "phase": "recovery",
+    "seconds": 12,
+    "target_rps": 164,
+    "achieved_rps": 163.0,
+    "orders_per_sec": 113.8,
+    "requests": 1956,
+    "errors": 0,
+    "shed": 0,
+    "error_rate": 0.0,
+    "ops": {
+     "place_order": {
+      "count": 1366,
+      "errors": 0,
+      "p50_ms": 13.8,
+      "p95_ms": 18.51,
+      "p99_ms": 21.73,
+      "max_ms": 28.55
+     },
+     "cancel_order": {
+      "count": 180,
+      "errors": 0,
+      "p50_ms": 11.55,
+      "p95_ms": 14.95,
+      "p99_ms": 17.27,
+      "max_ms": 20.54
+     },
+     "order_status": {
+      "count": 230,
+      "errors": 0,
+      "p50_ms": 2.62,
+      "p95_ms": 4.86,
+      "p99_ms": 7.91,
+      "max_ms": 9.94
+     },
+     "positions": {
+      "count": 180,
+      "errors": 0,
+      "p50_ms": 3.3,
+      "p95_ms": 5.8,
+      "p99_ms": 7.5,
+      "max_ms": 9.07
+     }
+    }
+   }
+  ],
+  "cpu_per_request": {
+   "azurite": 0.000252,
+   "redis": 5.2e-05,
+   "idp": 0.0,
+   "externals": 0.000315,
+   "keyvault": 0.0,
+   "oms": 0.001695,
+   "gateway": 0.000638,
+   "postgres": 0.000931
+  },
+  "integrity": {
+   "orders": 11268,
+   "trades": 11262,
+   "orders_never_completed": 0,
+   "executed_orders_without_exactly_one_trade": 0,
+   "positions_not_matching_trades": 0,
+   "audit_events_produced": 12750,
+   "audit_events_stored": 12750,
+   "reconciles": true
+  },
+  "data": {
+   "orders": 11268,
+   "db_bytes_per_order": 661,
+   "db_total_mb": 19.9,
+   "audit_bytes_per_order": 277
+  },
+  "settlement": {
+   "trade_date": "2026-12-15",
+   "trades": 11262,
+   "instructions": 10501,
+   "swift_acked": 10501,
+   "seconds": 0.459,
+   "report": "2026-12-15/settlement-1797339703874.csv",
+   "trades_per_sec": 24536
+  },
+  "telemetry": {
+   "use_cases": {
+    "audit_stats": {
+     "calls": 2,
+     "errors": 0,
+     "mean_ms": 7.59,
+     "p50_ms": 7.11,
+     "p99_ms": 8.88
+    },
+    "cancel_order": {
+     "calls": 1482,
+     "errors": 0,
+     "mean_ms": 17.13,
+     "p50_ms": 17.35,
+     "p99_ms": 52.94
+    },
+    "order_status": {
+     "calls": 1926,
+     "errors": 0,
+     "mean_ms": 4.74,
+     "p50_ms": 3.64,
+     "p99_ms": 27.11
+    },
+    "place_order": {
+     "calls": 11268,
+     "errors": 0,
+     "mean_ms": 19.44,
+     "p50_ms": 17.35,
+     "p99_ms": 66.17
+    },
+    "positions": {
+     "calls": 1299,
+     "errors": 0,
+     "mean_ms": 5.17,
+     "p50_ms": 3.64,
+     "p99_ms": 27.11
+    }
+   },
+   "dependencies": {
+    "app-tier": {
+     "calls": 15977,
+     "errors": 0,
+     "mean_ms": 16.21,
+     "p50_ms": 17.35,
+     "p99_ms": 52.94
+    },
+    "cache": {
+     "calls": 13350,
+     "errors": 0,
+     "mean_ms": 0.81,
+     "p50_ms": 0.49,
+     "p99_ms": 5.68
+    },
+    "database": {
+     "calls": 29515,
+     "errors": 0,
+     "mean_ms": 3.33,
+     "p50_ms": 2.33,
+     "p99_ms": 17.35
+    },
+    "documents": {
+     "calls": 123,
+     "errors": 0,
+     "mean_ms": 11.05,
+     "p50_ms": 8.88,
+     "p99_ms": 52.94
+    },
+    "exchange": {
+     "calls": 12750,
+     "errors": 0,
+     "mean_ms": 8.87,
+     "p50_ms": 8.88,
+     "p99_ms": 21.68
+    },
+    "marketdata": {
+     "calls": 418,
+     "errors": 0,
+     "mean_ms": 3.39,
+     "p50_ms": 3.64,
+     "p99_ms": 8.88
+    },
+    "messaging": {
+     "calls": 745,
+     "errors": 0,
+     "mean_ms": 10.36,
+     "p50_ms": 8.88,
+     "p99_ms": 66.17
+    },
+    "sanctions": {
+     "calls": 200,
+     "errors": 0,
+     "mean_ms": 10.24,
+     "p50_ms": 11.1,
+     "p99_ms": 21.68
+    }
+   },
+   "peak_rps": 844
+  }
+ },
+ "minutes": 4.6
+}

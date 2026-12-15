@@ -1,0 +1,24 @@
+{
+ "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+ "contentVersion": "1.0.0.0",
+ "parameters": {
+  "webNodeCount": {
+   "value": 3
+  },
+  "appNodeCount": {
+   "value": 9
+  },
+  "dbSkuName": {
+   "value": "Standard_E64ds_v5"
+  },
+  "dbStorageGb": {
+   "value": 32768
+  },
+  "adminGroupObjectId": {
+   "value": "00000000-0000-0000-0000-000000000000"
+  },
+  "tlsCertKeyVaultRef": {
+   "value": "https://halvardomskv.vault.azure.net/secrets/client-facing-tls"
+  }
+ }
+}

@@ -1,0 +1,11 @@
+aiohttp
+asyncpg
+redis
+azure-storage-blob
+azure-storage-queue
+psutil
+pytest
+pyjwt
+cryptography
+uvloop
+httpx

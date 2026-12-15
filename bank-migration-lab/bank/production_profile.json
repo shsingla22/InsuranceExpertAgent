@@ -1,0 +1,26 @@
+{
+  "_note": "Fictional tier-1 investment bank ('Halvard Reference Bank'). Figures are illustrative, chosen to be the right order of magnitude for a large equities franchise. They are NOT any real bank's numbers.",
+  "application": "Equities order management and trade processing",
+  "clients": 9500,
+  "instruments": 42000,
+  "orders_per_day": 55000000,
+  "steady_orders_per_sec": 4500,
+  "peak_orders_per_sec": 22000,
+  "peak_duration_minutes": 10,
+  "request_mix": {"place_order": 0.70, "cancel_order": 0.10, "order_status": 0.12, "positions": 0.08},
+  "slo": {
+    "order_ack_p99_ms": 40,
+    "read_p99_ms": 150,
+    "error_rate_max": 0.001,
+    "eod_trades": 30000000,
+    "eod_window_minutes": 90
+  },
+  "availability": {"target": "99.99%", "rpo_seconds": 0, "rto_zone_minutes": 15, "rto_region_minutes": 60},
+  "privacy": {
+    "data_residency_regions": ["uksouth", "ukwest"],
+    "audit_retention_years": 7,
+    "pii_fields": ["legal_name", "tax_id", "contact_email", "address"],
+    "regimes": ["GDPR-style data protection", "MiFID II-style trade record keeping"]
+  },
+  "stays_on_prem": ["reference-data mainframe", "SWIFT gateway", "exchange connectivity (co-location)"]
+}

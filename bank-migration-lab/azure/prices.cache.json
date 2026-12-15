@@ -1,0 +1,9 @@
+{
+ "fetched": "2026-12-15",
+ "currency": "USD",
+ "region": "uksouth",
+ "source": "prices.azure.com retail price API",
+ "vm_d16ds_v5_hour": 1.048,
+ "vm_d16ds_v5_spot_hour": 0.19367,
+ "postgres_memopt_vcore_hour": 0.1375
+}
